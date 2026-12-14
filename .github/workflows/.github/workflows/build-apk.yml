@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -6,19 +7,24 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Build APK with Buildozer
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+      - name: Check project files
+        run: |
+          pwd
+          ls -la
+          find . -name "buildozer.spec"
+
+      - name: Build APK
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: LG-Remote-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
